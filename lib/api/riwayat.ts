@@ -48,6 +48,15 @@ export async function getRiwayatById(id: string): Promise<DetailRiwayat | null> 
   }
 }
 
+// [UC-14] Hapus satu riwayat atau semua riwayat milik pengguna.
+export async function hapusRiwayat(id: string): Promise<{ terhapus: number }> {
+  return minta(`/api/riwayat/${encodeURIComponent(id)}`, { method: "DELETE" });
+}
+
+export async function hapusSemuaRiwayat(): Promise<{ terhapus: number }> {
+  return minta("/api/riwayat", { method: "DELETE" });
+}
+
 export async function getProgres(): Promise<TitikProgres[]> {
   const hasil = await minta<{ progres: TitikProgres[] }>("/api/progres");
   return hasil.progres;

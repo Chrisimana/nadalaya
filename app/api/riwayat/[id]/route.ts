@@ -1,6 +1,6 @@
 import { wajibLogin, wajibPremium } from "@/lib/server/pengguna";
 import { GalatRute, rute, wajibUuid } from "@/lib/server/respons";
-import { KOLOM_RIWAYAT, keItemRiwayat, type BarisRiwayat } from "@/lib/server/riwayat";
+import { hapusRiwayatPengguna, KOLOM_RIWAYAT, keItemRiwayat, type BarisRiwayat } from "@/lib/server/riwayat";
 import { klienAdmin } from "@/lib/supabase/admin";
 import type { DetailRiwayat, NadaAcuan, NadaMeleset, TitikPitch } from "@/lib/types";
 
@@ -34,4 +34,11 @@ export const GET = rute(async (_req: Request, ctx: RouteContext<"/api/riwayat/[i
     },
   };
   return Response.json({ riwayat: detail });
+});
+
+// [UC-14] Menghapus satu riwayat milik pengguna; milik orang lain diperlakukan sebagai tidak ditemukan.
+export const DELETE = rute(async (_req: Request, ctx: RouteContext<"/api/riwayat/[id]">) => {
+  const { uid } = await wajibLogin();
+  const id = wajibUuid((await ctx.params).id, "ID riwayat");
+  return Response.json(await hapusRiwayatPengguna(uid, id));
 });

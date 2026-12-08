@@ -1,6 +1,6 @@
 import { wajibLogin, wajibPremium } from "@/lib/server/pengguna";
 import { rute } from "@/lib/server/respons";
-import { KOLOM_RIWAYAT, keItemRiwayat, type BarisRiwayat } from "@/lib/server/riwayat";
+import { hapusRiwayatPengguna, KOLOM_RIWAYAT, keItemRiwayat, type BarisRiwayat } from "@/lib/server/riwayat";
 import { klienAdmin } from "@/lib/supabase/admin";
 
 export const GET = rute(async () => {
@@ -17,4 +17,11 @@ export const GET = rute(async () => {
   if (error) throw error;
 
   return Response.json({ riwayat: (data as unknown as BarisRiwayat[]).map(keItemRiwayat) });
+});
+
+// [UC-14] Menghapus semua riwayat milik pengguna. Tanpa wajibPremium agar pengguna yang
+// paketnya kembali ke Gratis tetap dapat menghapus datanya.
+export const DELETE = rute(async () => {
+  const { uid } = await wajibLogin();
+  return Response.json(await hapusRiwayatPengguna(uid));
 });

@@ -40,8 +40,8 @@ where table_schema = 'public'
 order by table_name, column_name, grantee;
 
 -- 5. Fungsi di skema public: SECURITY DEFINER, search_path, dan hak eksekusi
--- Harapan: setiap fungsi punya search_path tetap; aktifkan_uji_coba dan
--- perbarui_paket_kedaluwarsa tidak dapat dieksekusi oleh anon/authenticated.
+-- Harapan: setiap fungsi punya search_path tetap; aktifkan_uji_coba,
+-- perbarui_paket_kedaluwarsa, dan hapus_riwayat tidak dapat dieksekusi oleh anon/authenticated.
 select p.proname as fungsi,
        pg_get_function_identity_arguments(p.oid) as argumen,
        p.prosecdef as security_definer,

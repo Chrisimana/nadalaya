@@ -142,4 +142,5 @@ export const PEMBATAS = {
   kirimUlangIp: new Pembatas("kirim-ulang-ip", 10, JAM),
   sesiPengguna: new Pembatas("sesi-pengguna", 20, JAM),
   pembayaranPengguna: new Pembatas("pembayaran-pengguna", 10, JAM),
+  hapusRiwayatPengguna: new Pembatas("hapus-riwayat-pengguna", 30, JAM),
 };
