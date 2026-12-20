@@ -327,6 +327,7 @@ Database sungguhan di Supabase belum diperiksa langsung. Untuk itu, jalankan [`s
   - **SECURITY DEFINER:** semua fungsi baru yang SECURITY DEFINER memakai `set search_path = ''`.
   - **Tambahan setelah audit SQL:** migrasi 02 juga mencabut `TRUNCATE`, `TRIGGER`, dan `REFERENCES` dari `authenticated` di kelima tabel, serta hak eksekusi `set_updated_at`. Perintah yang sama juga dicatat di [supabase/migrasi-03-jadwal-dan-hak.sql](../supabase/migrasi-03-jadwal-dan-hak.sql) bersama jadwal `pg_cron`; keduanya aman dijalankan ulang.
   - **Verifikasi:** jalankan bagian 5 dan 6 di [supabase/audit-keamanan.sql](../supabase/audit-keamanan.sql). Kolom `anon_boleh` dan `authenticated_boleh` harus `false` untuk semua fungsi.
+  - **Pengecualian tertulis (20 Desember 2026):** `ping_keep_alive` ([migrasi-09](../supabase/migrasi-09-keep-alive.sql)) sengaja dapat dieksekusi `anon` karena dipanggil workflow GitHub Actions dengan publishable key agar proyek Supabase tidak dijeda. Fungsi ini SECURITY DEFINER dengan `search_path = ''`, tanpa argumen, dan hanya mengembalikan jumlah materi aktif (angka yang juga terlihat dari daftar materi), bukan baris data. `authenticated` tetap dicabut. Risiko yang tersisa hanya pemanggilan berulang oleh pihak luar; kuerinya satu `count(*)` pada tabel kecil, jadi dampaknya dapat diabaikan.
 
 ### KS-14 · Batas ukuran unggah MIDI dicek setelah seluruh berkas dibaca
 

@@ -1,0 +1,35 @@
+name: Supabase keep-alive
+
+# Memanggil Supabase berkala agar proyek tidak dijeda karena tidak ada aktivitas.
+on:
+  schedule:
+    - cron: "17 2 */3 * *" # setiap 3 hari, 02.17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Panggil ping_keep_alive
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_PUBLISHABLE_KEY" ]; then
+            echo "::error::Secret SUPABASE_URL atau SUPABASE_PUBLISHABLE_KEY belum diisi."
+            exit 1
+          fi
+          # --fail: job gagal (GitHub mengirim email) bila Supabase tidak merespons atau proyek dijeda.
+          jumlah=$(curl --fail --silent --show-error \
+            --max-time 30 --retry 2 --retry-delay 10 \
+            -X POST "${SUPABASE_URL%/}/rest/v1/rpc/ping_keep_alive" \
+            -H "apikey: $SUPABASE_PUBLISHABLE_KEY" \
+            -H "Authorization: Bearer $SUPABASE_PUBLISHABLE_KEY" \
+            -H "Content-Type: application/json" \
+            -d '{}')
+          echo "Supabase aktif. Jumlah materi aktif: $jumlah"

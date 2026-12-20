@@ -89,7 +89,7 @@ Belum familier dengan istilah musik seperti tangga nada, interval, oktaf, atau c
 
    `NEXT_PUBLIC_SITE_URL` adalah alamat situs untuk tautan di email. Saat `npm run dev`, nilai bawaannya `http://localhost:3000`. Di produksi (`npm start`, Docker, Netlify) variabel ini **wajib** diisi; tanpa itu server menolak berjalan.
 
-3. Di Supabase **SQL Editor**, jalankan berurutan: `supabase/schema.sql`, `supabase/seed.sql`, `supabase/migrasi-01-uji-coba.sql`, `supabase/migrasi-02-keamanan-sesi.sql`, `supabase/migrasi-03-jadwal-dan-hak.sql`, `supabase/migrasi-04-bucket-midi.sql`, `supabase/migrasi-05-pembatas.sql`, `supabase/migrasi-06-pembayaran.sql`, `supabase/migrasi-07-hapus-riwayat.sql`, lalu `supabase/migrasi-08-batas-bayar.sql`. Migrasi 03 mengaktifkan ekstensi `pg_cron` dan menjadwalkan pembaruan paket kedaluwarsa setiap pukul 00.00 WIB. Migrasi 05 menyimpan catatan pembatas percobaan (masuk, daftar, lupa kata sandi, kirim ulang verifikasi, sesi analisis) di database agar berlaku di semua instance server, dan menghapus catatan lama setiap jam. Bila migrasi 05 belum dijalankan, aplikasi tetap berjalan dengan pembatas di memori dan mencatat peringatan di log. Migrasi 06 menambahkan fungsi `proses_pembayaran` yang mengaktifkan atau memperpanjang Premium secara atomik setelah notifikasi Midtrans terverifikasi, serta menjadwalkan pesanan yang tidak dibayar menjadi kedaluwarsa. Tanpa migrasi 06, pembayaran tidak dapat mengaktifkan paket. Migrasi 07 menambahkan fungsi `hapus_riwayat` agar pengguna dapat menghapus riwayat latihannya lewat server. Migrasi 08 menyesuaikan jadwal kedaluwarsa dengan batas bayar Midtrans 1 jam: setiap 15 menit, pesanan yang masih tertunda lebih dari 2 jam menjadi kedaluwarsa.
+3. Di Supabase **SQL Editor**, jalankan berurutan: `supabase/schema.sql`, `supabase/seed.sql`, `supabase/migrasi-01-uji-coba.sql`, `supabase/migrasi-02-keamanan-sesi.sql`, `supabase/migrasi-03-jadwal-dan-hak.sql`, `supabase/migrasi-04-bucket-midi.sql`, `supabase/migrasi-05-pembatas.sql`, `supabase/migrasi-06-pembayaran.sql`, `supabase/migrasi-07-hapus-riwayat.sql`, `supabase/migrasi-08-batas-bayar.sql`, lalu `supabase/migrasi-09-keep-alive.sql`. Migrasi 03 mengaktifkan ekstensi `pg_cron` dan menjadwalkan pembaruan paket kedaluwarsa setiap pukul 00.00 WIB. Migrasi 05 menyimpan catatan pembatas percobaan (masuk, daftar, lupa kata sandi, kirim ulang verifikasi, sesi analisis) di database agar berlaku di semua instance server, dan menghapus catatan lama setiap jam. Bila migrasi 05 belum dijalankan, aplikasi tetap berjalan dengan pembatas di memori dan mencatat peringatan di log. Migrasi 06 menambahkan fungsi `proses_pembayaran` yang mengaktifkan atau memperpanjang Premium secara atomik setelah notifikasi Midtrans terverifikasi, serta menjadwalkan pesanan yang tidak dibayar menjadi kedaluwarsa. Tanpa migrasi 06, pembayaran tidak dapat mengaktifkan paket. Migrasi 07 menambahkan fungsi `hapus_riwayat` agar pengguna dapat menghapus riwayat latihannya lewat server. Migrasi 08 menyesuaikan jadwal kedaluwarsa dengan batas bayar Midtrans 1 jam: setiap 15 menit, pesanan yang masih tertunda lebih dari 2 jam menjadi kedaluwarsa. Migrasi 09 menambahkan fungsi `ping_keep_alive` untuk workflow keep-alive (lihat [Supabase Keep-Alive](#supabase-keep-alive)).
 
 4. Buka **Storage** dan pastikan ada bucket privat bernama `midi`. Bucket ini dibuat oleh `schema.sql`; jika belum ada, buat secara manual. Unggah kelima berkas dari `scripts/midi/` langsung ke bucket tersebut, bukan ke dalam folder.
 
@@ -175,6 +175,18 @@ Netlify mendeteksi Next.js secara otomatis dan memakai versi Node.js dari `.nvmr
    - Analisis pertama berhasil (model CREPE dan font notasi termuat dari `/models` dan `/fonts`).
 
 > Deploy preview Netlify memakai alamat lain (`deploy-preview-…--nadalaya-app.netlify.app`). Pemeriksaan `Origin` menolak formulir dari alamat yang tidak sama dengan `NEXT_PUBLIC_SITE_URL`, jadi masuk dan daftar hanya berfungsi di alamat produksi.
+
+## Supabase Keep-Alive
+
+Proyek Supabase paket gratis dijeda bila tidak ada aktivitas selama beberapa hari. Workflow [.github/workflows/supabase-keep-alive.yml](.github/workflows/supabase-keep-alive.yml) memanggil fungsi `ping_keep_alive` (migrasi 09) setiap 3 hari pukul 02.17 UTC. Fungsi ini hanya mengembalikan jumlah materi aktif, dan jumlahnya tampil di log job. Bila Supabase tidak merespons atau proyek sudah dijeda, job gagal dan GitHub mengirim email pemberitahuan.
+
+1. Jalankan `supabase/migrasi-09-keep-alive.sql` di Supabase **SQL Editor**.
+2. Di GitHub, buka **Settings → Secrets and variables → Actions → New repository secret**, lalu tambahkan:
+   - `SUPABASE_URL`: URL proyek, sama dengan `NEXT_PUBLIC_SUPABASE_URL`.
+   - `SUPABASE_PUBLISHABLE_KEY`: publishable key, sama dengan `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Jangan memakai secret key.
+3. Untuk menjalankan manual, buka tab **Actions → Supabase keep-alive → Run workflow**.
+
+GitHub menonaktifkan workflow terjadwal setelah 60 hari tanpa aktivitas di repo. Bila itu terjadi, aktifkan kembali dari tab **Actions** atau buat commit baru.
 
 ## Struktur Folder
 
