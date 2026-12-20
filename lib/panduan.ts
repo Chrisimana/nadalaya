@@ -342,7 +342,7 @@ export const PANDUAN: BabPanduan[] = [
             "jenis": "langkah",
             "butir": [
               {
-                "teks": "Klik nama Anda di pojok kanan atas, lalu pilih **Profil**."
+                "teks": "Klik lingkaran inisial nama Anda di pojok kanan atas, lalu pilih **Profil**."
               },
               {
                 "teks": "Ubah **Nama lengkap**, lalu tekan **Simpan**."
@@ -375,7 +375,7 @@ export const PANDUAN: BabPanduan[] = [
             "jenis": "langkah",
             "butir": [
               {
-                "teks": "Klik nama Anda di pojok kanan atas, lalu pilih **Keluar**."
+                "teks": "Klik lingkaran inisial nama Anda di pojok kanan atas, lalu pilih **Keluar**."
               },
               {
                 "teks": "Pada jendela **\"Keluar dari Nadalaya?\"**, tekan **Keluar**."
@@ -646,7 +646,7 @@ export const PANDUAN: BabPanduan[] = [
                 "teks": "Sistem memeriksa kuota, memuat model analisis, lalu menganalisis nada. Kemajuan proses ditampilkan dalam persen."
               },
               {
-                "teks": "Setelah selesai, hasil latihan tampil dan disimpan ke riwayat (untuk pengguna Premium)."
+                "teks": "Setelah selesai, hasil latihan tampil dan disimpan ke riwayat. Riwayat hanya dapat dibuka oleh pengguna Premium dan Uji Coba Premium. Hasil latihan selama memakai paket Gratis tetap tersimpan dan dapat dilihat setelah beralih ke Premium."
               }
             ]
           },
@@ -1017,7 +1017,7 @@ export const PANDUAN: BabPanduan[] = [
         "blok": [
           {
             "jenis": "paragraf",
-            "teks": "Selama paket Premium masih aktif, halaman Langganan menampilkan bagian **Perpanjang paket**. Pembelian baru akan **menambah** masa aktif dari tanggal berakhir paket saat ini, sehingga sisa masa aktif tidak hilang."
+            "teks": "Selama paket Premium atau Uji Coba Premium masih aktif, halaman Langganan menampilkan bagian **Perpanjang paket**. Pembelian baru akan **menambah** masa aktif dari tanggal berakhir paket saat ini, sehingga sisa masa aktif tidak hilang."
           },
           {
             "jenis": "paragraf",
@@ -1040,7 +1040,7 @@ export const PANDUAN: BabPanduan[] = [
                 "teks": "Daftar menampilkan hingga 20 pembayaran terakhir beserta **ID pesanan**, **paket**, **nominal**, **metode**, **status**, dan **tanggal**."
               },
               {
-                "teks": "Untuk pembayaran berstatus **Tertunda**, tekan **Lihat status** untuk membuka halaman Status Pembayaran dan melanjutkan pembayaran."
+                "teks": "Untuk pembayaran berstatus **Tertunda**, tekan **Lihat status** untuk membuka halaman Status Pembayaran, lalu tekan **Periksa Lagi** untuk melihat status terbaru. Jika jendela pembayaran sudah tertutup sebelum Anda membayar, lakukan pembelian baru. Pesanan lama akan kedaluwarsa otomatis."
               }
             ]
           },

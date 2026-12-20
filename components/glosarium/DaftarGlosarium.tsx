@@ -1,21 +1,49 @@
 "use client";
 
 import { BookOpen } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { KolomCari } from "@/components/ui/KolomCari";
-import { ABJAD, kelompokkanPerHuruf, saringGlosarium, slugIstilah } from "@/lib/cariGlosarium";
+import { TombolKeAtas } from "@/components/ui/TombolKeAtas";
+import { ABJAD, cariGlosarium, kelompokkanPerHuruf, slugIstilah } from "@/lib/cariGlosarium";
 import { GLOSARIUM } from "@/lib/glosarium";
+
+// Jarak gulir anker = tinggi navbar (4rem) + tinggi bagian yang menempel + sedikit ruang.
+const KELAS_JARAK_ANKER = "scroll-mt-[calc(5rem+var(--tinggi-tempel,8rem))]";
+
+function teksStatus(kata: string, jumlah: number, jalur: "semua" | "nama" | "definisi") {
+  const tampil = kata.trim().replace(/\s+/g, " ");
+  if (jalur === "semua") return `${GLOSARIUM.length} istilah.`;
+  if (jumlah === 0) return `Tidak ada istilah yang cocok dengan "${tampil}".`;
+  if (jalur === "nama") return `${jumlah} istilah cocok dengan pencarian.`;
+  return `Tidak ada istilah bernama "${tampil}". Istilah berikut menyebutnya dalam penjelasan:`;
+}
 
 export function DaftarGlosarium() {
   const [kata, setKata] = useState("");
-  const hasil = useMemo(() => saringGlosarium(GLOSARIUM, kata), [kata]);
-  const kelompok = useMemo(() => kelompokkanPerHuruf(hasil), [hasil]);
+  const hasil = useMemo(() => cariGlosarium(GLOSARIUM, kata), [kata]);
+  const kelompok = useMemo(() => kelompokkanPerHuruf(hasil.istilah), [hasil]);
   const hurufAda = new Set(kelompok.map((k) => k.huruf));
+  const wadah = useRef<HTMLDivElement>(null);
+  const tempel = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = tempel.current;
+    if (!el) return;
+    const amati = new ResizeObserver(() => {
+      wadah.current?.style.setProperty("--tinggi-tempel", `${el.offsetHeight}px`);
+    });
+    amati.observe(el);
+    return () => amati.disconnect();
+  }, []);
 
   return (
-    <div className="mx-auto flex w-full max-w-4xl flex-col gap-8 px-4 py-12 sm:px-6">
-      <div className="flex flex-col gap-4">
+    <div ref={wadah} className="mx-auto flex w-full max-w-4xl flex-col gap-8 px-4 pt-6 pb-12 sm:px-6">
+      {/* Anak langsung pembungkus daftar agar tetap menempel sepanjang daftar istilah. */}
+      <div
+        ref={tempel}
+        className="sticky top-16 z-30 -mx-4 flex flex-col gap-3 border-b border-garis bg-krem px-4 pt-6 pb-3 sm:-mx-6 sm:px-6"
+      >
         <KolomCari
           label="Cari istilah"
           nilai={kata}
@@ -24,9 +52,9 @@ export function DaftarGlosarium() {
           className="sm:max-w-md"
         />
         <nav aria-label="Navigasi huruf">
-          <ul className="flex flex-wrap gap-1.5">
+          <ul className="scrollbar-tipis flex gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
             {ABJAD.map((huruf) => (
-              <li key={huruf}>
+              <li key={huruf} className="shrink-0">
                 {hurufAda.has(huruf) ? (
                   <a
                     href={`#huruf-${huruf.toLowerCase()}`}
@@ -46,12 +74,10 @@ export function DaftarGlosarium() {
             ))}
           </ul>
         </nav>
-        <p role="status" className="text-sm text-redup">
-          {kata.trim()
-            ? `${hasil.length} istilah cocok dengan pencarian.`
-            : `${GLOSARIUM.length} istilah.`}
-        </p>
       </div>
+      <p role="status" className="-mt-4 text-sm text-redup">
+        {teksStatus(kata, hasil.istilah.length, hasil.jalur)}
+      </p>
 
       {kelompok.length === 0 && (
         <EmptyState
@@ -66,7 +92,7 @@ export function DaftarGlosarium() {
           key={huruf}
           id={`huruf-${huruf.toLowerCase()}`}
           aria-labelledby={`judul-huruf-${huruf.toLowerCase()}`}
-          className="scroll-mt-24"
+          className={KELAS_JARAK_ANKER}
         >
           <h2
             id={`judul-huruf-${huruf.toLowerCase()}`}
@@ -76,7 +102,7 @@ export function DaftarGlosarium() {
           </h2>
           <dl className="mt-4 flex flex-col gap-5">
             {istilah.map((i) => (
-              <div key={i.istilah} id={slugIstilah(i.istilah)} className="scroll-mt-24">
+              <div key={i.istilah} id={slugIstilah(i.istilah)} className={KELAS_JARAK_ANKER}>
                 <dt className="font-bold text-tinta">
                   {i.istilah}
                   {i.keterangan && <i className="font-normal text-redup"> ({i.keterangan})</i>}
@@ -87,6 +113,8 @@ export function DaftarGlosarium() {
           </dl>
         </section>
       ))}
+
+      <TombolKeAtas />
     </div>
   );
 }

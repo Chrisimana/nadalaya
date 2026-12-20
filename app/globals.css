@@ -47,6 +47,11 @@ body {
   color: var(--color-tinta);
 }
 
+@utility scrollbar-tipis {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-nada-200) transparent;
+}
+
 /* Motif garis paranada (lima garis) untuk latar dekoratif */
 .latar-paranada {
   background-image: repeating-linear-gradient(

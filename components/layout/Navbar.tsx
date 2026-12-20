@@ -6,8 +6,7 @@ import { usePathname } from "next/navigation";
 import { Suspense, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Logo } from "@/components/Logo";
-
-export type TautanNav = { href: string; label: string };
+import type { TautanNav } from "@/lib/navigasi";
 
 type Props = {
   tautan: TautanNav[];

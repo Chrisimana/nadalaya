@@ -1,21 +1,13 @@
 import { Footer } from "@/components/layout/Footer";
-import { Navbar, type TautanNav } from "@/components/layout/Navbar";
+import { Navbar } from "@/components/layout/Navbar";
 import { Button } from "@/components/ui/Button";
-
-const tautanPublik: TautanNav[] = [
-  { href: "/", label: "Beranda" },
-  { href: "/harga", label: "Harga" },
-  { href: "/tentang", label: "Tentang" },
-  { href: "/glosarium", label: "Glosarium" },
-  { href: "/panduan", label: "Panduan" },
-  { href: "/glosarium", label: "Glosarium" },
-];
+import { TAUTAN_PUBLIK } from "@/lib/navigasi";
 
 export default function LayoutPublik({ children }: LayoutProps<"/">) {
   return (
     <>
       <Navbar
-        tautan={tautanPublik}
+        tautan={TAUTAN_PUBLIK}
         aksi={
           <>
             <Button href="/masuk" prefetch={false} varian="hantu" ukuran="sm">

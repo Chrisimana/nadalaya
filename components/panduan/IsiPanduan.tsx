@@ -71,7 +71,7 @@ function Blok({ blok }: { blok: BlokPanduan }) {
             href={blok.berkas}
             target="_blank"
             rel="noopener"
-            className="block self-start overflow-hidden rounded-xl border border-garis bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-kuningan-400"
+            className="block w-full self-start overflow-hidden rounded-xl border border-garis bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-kuningan-400"
             style={{ maxWidth: blok.lebar }}
           >
             <Image
@@ -130,31 +130,6 @@ function DaftarBlok({ blok }: { blok: BlokPanduan[] }) {
         <Blok key={i} blok={b} />
       ))}
     </div>
-  );
-}
-
-export function DaftarIsiPanduan({ panduan }: { panduan: BabPanduan[] }) {
-  return (
-    <ol className="flex flex-col gap-3 text-sm">
-      {panduan.map((bab) => (
-        <li key={bab.id}>
-          <a href={`#${bab.id}`} className="font-semibold text-tinta hover:text-nada-800 hover:underline underline-offset-4">
-            Bab {bab.nomor} {bab.judul}
-          </a>
-          {bab.subbab.length > 0 && (
-            <ol className="mt-1.5 flex flex-col gap-1.5 border-l border-garis pl-3">
-              {bab.subbab.map((s) => (
-                <li key={s.id}>
-                  <a href={`#${s.id}`} className="text-redup hover:text-nada-800 hover:underline underline-offset-4">
-                    {s.nomor} {s.judul}
-                  </a>
-                </li>
-              ))}
-            </ol>
-          )}
-        </li>
-      ))}
-    </ol>
   );
 }
 

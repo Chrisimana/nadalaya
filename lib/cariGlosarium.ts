@@ -16,13 +16,24 @@ export function hurufAwal(istilah: string) {
   return istilah.normalize("NFD").charAt(0).toUpperCase();
 }
 
-/** Menyaring istilah, keterangan, dan definisi tanpa memedulikan huruf besar/kecil. */
-export function saringGlosarium(daftar: Istilah[], kata: string): Istilah[] {
-  const cari = kata.trim().toLocaleLowerCase("id");
-  if (!cari) return daftar;
-  return daftar.filter((i) =>
-    [i.istilah, i.keterangan, i.definisi].some((teks) => teks.toLocaleLowerCase("id").includes(cari)),
-  );
+export function normalkanKata(kata: string) {
+  return kata.trim().replace(/\s+/g, " ").toLocaleLowerCase("id");
+}
+
+export type HasilCariGlosarium = {
+  istilah: Istilah[];
+  /** "nama" bila cocok dengan nama istilah, "definisi" bila hanya ditemukan di penjelasan. */
+  jalur: "semua" | "nama" | "definisi";
+};
+
+/** Nama istilah (termasuk keterangannya) diutamakan; definisi hanya dicari bila tidak ada nama yang cocok. */
+export function cariGlosarium(daftar: Istilah[], kata: string): HasilCariGlosarium {
+  const cari = normalkanKata(kata);
+  if (!cari) return { istilah: daftar, jalur: "semua" };
+  const memuat = (teks: string) => normalkanKata(teks).includes(cari);
+  const lewatNama = daftar.filter((i) => memuat(i.istilah) || memuat(i.keterangan));
+  if (lewatNama.length > 0) return { istilah: lewatNama, jalur: "nama" };
+  return { istilah: daftar.filter((i) => memuat(i.definisi)), jalur: "definisi" };
 }
 
 export function kelompokkanPerHuruf(daftar: Istilah[]): { huruf: string; istilah: Istilah[] }[] {

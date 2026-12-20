@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hurufAwal, kelompokkanPerHuruf, saringGlosarium, slugIstilah } from "@/lib/cariGlosarium";
+import { cariGlosarium, hurufAwal, kelompokkanPerHuruf, slugIstilah } from "@/lib/cariGlosarium";
 import { GLOSARIUM } from "@/lib/glosarium";
 
 describe("glosarium", () => {
@@ -18,12 +18,27 @@ describe("glosarium", () => {
     expect(slugIstilah("Uji Coba Premium")).toBe("uji-coba-premium");
   });
 
-  it("pencarian tanpa memedulikan huruf besar/kecil di istilah, keterangan, dan definisi", () => {
-    expect(saringGlosarium(GLOSARIUM, "midi").map((i) => i.istilah)).toContain("MIDI");
-    expect(saringGlosarium(GLOSARIUM, "DYNAMIC TIME").map((i) => i.istilah)).toEqual(["DTW"]);
-    expect(saringGlosarium(GLOSARIUM, "rp99.000").map((i) => i.istilah)).toContain("Paket Persiapan Tes");
-    expect(saringGlosarium(GLOSARIUM, "   ")).toHaveLength(82);
-    expect(saringGlosarium(GLOSARIUM, "zzzz")).toEqual([]);
+  const nama = (kata: string) => cariGlosarium(GLOSARIUM, kata).istilah.map((i) => i.istilah);
+
+  it("pencarian mengutamakan nama istilah", () => {
+    expect(nama("virtual account")).toEqual(["Virtual Account"]);
+    expect(cariGlosarium(GLOSARIUM, "virtual account").jalur).toBe("nama");
+    expect(nama("midi")).toContain("MIDI");
+    expect(nama("DYNAMIC TIME")).toEqual(["DTW"]);
+  });
+
+  it("kata yang hanya ada di definisi ditemukan lewat jalur cadangan", () => {
+    const hasil = cariGlosarium(GLOSARIUM, "rp99.000");
+    expect(hasil.jalur).toBe("definisi");
+    expect(hasil.istilah.map((i) => i.istilah)).toContain("Paket Persiapan Tes");
+    expect(cariGlosarium(GLOSARIUM, "dompet digital").istilah.map((i) => i.istilah)).toContain("Midtrans");
+  });
+
+  it("huruf besar-kecil dan spasi berlebih tidak berpengaruh", () => {
+    expect(nama("  VIRTUAL    Account ")).toEqual(["Virtual Account"]);
+    expect(nama("dynamic\ttime")).toEqual(["DTW"]);
+    expect(cariGlosarium(GLOSARIUM, "   ")).toEqual({ istilah: GLOSARIUM, jalur: "semua" });
+    expect(cariGlosarium(GLOSARIUM, "zzzz")).toEqual({ istilah: [], jalur: "definisi" });
   });
 
   it("dikelompokkan per huruf tanpa istilah yang hilang", () => {
