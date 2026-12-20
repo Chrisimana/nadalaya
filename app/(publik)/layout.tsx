@@ -6,6 +6,7 @@ const tautanPublik: TautanNav[] = [
   { href: "/", label: "Beranda" },
   { href: "/harga", label: "Harga" },
   { href: "/tentang", label: "Tentang" },
+  { href: "/glosarium", label: "Glosarium" },
 ];
 
 export default function LayoutPublik({ children }: LayoutProps<"/">) {
