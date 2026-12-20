@@ -11,11 +11,11 @@ export function kodePaketSah(nilai: unknown): nilai is KodePaketBerbayar {
   return typeof nilai === "string" && Object.hasOwn(PAKET_BERBAYAR, nilai);
 }
 
-/** Batas waktu pembayaran; samakan dengan jadwal kedaluwarsa di migrasi-06. */
-export const BATAS_BAYAR_JAM = 24;
-
-/** Virtual Account dan QRIS saja. */
-export const METODE_DIIZINKAN = ["bca_va", "bni_va", "bri_va", "permata_va", "cimb_va", "echannel", "other_qris"];
+/**
+ * Batas waktu pembayaran di Snap. Pesanan yang masih tertunda lebih dari 2 jam ditandai kedaluwarsa
+ * oleh jadwal di supabase/migrasi-08-batas-bayar.sql; selisihnya memberi waktu bagi notifikasi terakhir.
+ */
+export const BATAS_BAYAR_MENIT = 60;
 
 export function alamatMidtrans(produksi: boolean) {
   return produksi
@@ -52,8 +52,8 @@ export function isiPermintaanSnap(opsi: {
     item_details: [{ id: opsi.paket, price: p.harga, quantity: 1, name: p.nama }],
     // Nama dibatasi 30 karakter untuk Virtual Account.
     customer_details: { first_name: opsi.nama.slice(0, 30), email: opsi.email },
-    enabled_payments: METODE_DIIZINKAN,
-    expiry: { unit: "hours", duration: BATAS_BAYAR_JAM },
+    // Tanpa enabled_payments: Snap menampilkan semua metode yang aktif di dashboard Midtrans.
+    expiry: { unit: "minutes", duration: BATAS_BAYAR_MENIT },
   };
 }
 
@@ -100,30 +100,63 @@ export function petakanStatus(transaksi: unknown, fraud?: unknown): StatusTransa
   }
 }
 
-const NAMA_BANK: Record<string, string> = { bca: "BCA", bni: "BNI", bri: "BRI", cimb: "CIMB Niaga", permata: "Permata" };
+const NAMA_BANK: Record<string, string> = {
+  bca: "BCA",
+  bni: "BNI",
+  bri: "BRI",
+  cimb: "CIMB Niaga",
+  permata: "Permata",
+  mandiri: "Mandiri",
+  bsi: "BSI",
+};
+
+const NAMA_GERAI: Record<string, string> = { indomaret: "Indomaret", alfamart: "Alfamart" };
+
+const NAMA_METODE: Record<string, string> = {
+  echannel: "Virtual Account Mandiri",
+  qris: "QRIS",
+  other_qris: "QRIS",
+  gopay: "GoPay",
+  shopeepay: "ShopeePay",
+  dana: "DANA",
+  credit_card: "Kartu Kredit/Debit",
+  akulaku: "Akulaku",
+  kredivo: "Kredivo",
+};
 
 type DataStatus = {
   payment_type?: unknown;
   va_numbers?: { bank?: unknown }[];
   permata_va_number?: unknown;
+  store?: unknown;
   issuer?: unknown;
 };
 
+/** "bank_lain_baru" → "Bank Lain Baru". */
+function rapikan(teks: string) {
+  return teks
+    .replace(/_+/g, " ")
+    .trim()
+    .replace(/\s+/g, " ")
+    .replace(/(^|\s)\S/g, (h) => h.toUpperCase());
+}
+
+/** Nama metode untuk Laporan Transaksi dan halaman status; maksimal 50 karakter. */
 export function labelMetode(d: DataStatus): string | null {
-  switch (d.payment_type) {
-    case "bank_transfer": {
-      const bank = typeof d.va_numbers?.[0]?.bank === "string" ? d.va_numbers[0].bank : d.permata_va_number ? "permata" : "";
-      return `Virtual Account ${NAMA_BANK[bank] ?? bank.toUpperCase()}`.trim();
-    }
-    case "echannel":
-      return "Virtual Account Mandiri";
-    case "qris":
-      return "QRIS";
-    case "gopay":
-      return "GoPay";
-    default:
-      return typeof d.payment_type === "string" ? d.payment_type.slice(0, 50) : null;
+  if (typeof d.payment_type !== "string" || !d.payment_type.trim()) return null;
+  const jenis = d.payment_type.trim().toLowerCase();
+
+  let label: string;
+  if (jenis === "bank_transfer") {
+    const vaBank = d.va_numbers?.[0]?.bank;
+    const bank = (typeof vaBank === "string" ? vaBank : d.permata_va_number ? "permata" : "").trim().toLowerCase();
+    label = bank ? `Virtual Account ${NAMA_BANK[bank] ?? bank.toUpperCase()}` : "Virtual Account";
+  } else if (jenis === "cstore") {
+    label = (typeof d.store === "string" && NAMA_GERAI[d.store.trim().toLowerCase()]) || "Minimarket";
+  } else {
+    label = NAMA_METODE[jenis] ?? rapikan(jenis);
   }
+  return label.slice(0, 50) || null;
 }
 
 /** settlement_time Midtrans berupa "YYYY-MM-DD HH:MM:SS" dalam WIB. */

@@ -78,8 +78,9 @@ const bagian: BagianLegal[] = [
             data, termasuk berkas materi latihan.
           </li>
           <li>
-            <strong>Midtrans</strong> untuk memproses pembayaran melalui Virtual
-            Account dan QRIS. Data pembayaran Anda dimasukkan langsung di
+            <strong>Midtrans</strong> untuk memproses pembayaran dengan metode
+            yang Anda pilih di halaman pembayaran Midtrans. Data pembayaran
+            Anda dimasukkan langsung di
             halaman Midtrans. Nadalaya <strong>tidak menyimpan</strong> data
             kartu maupun nomor rekening Anda.
           </li>

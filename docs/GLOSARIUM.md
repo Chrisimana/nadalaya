@@ -479,7 +479,7 @@ Tautan hanya berlaku sekali dan dalam waktu terbatas. Bila sudah tidak berlaku, 
 
 **QRIS** (*Quick Response Code Indonesian Standard*) adalah standar kode QR untuk pembayaran di Indonesia. Kode ini dipindai dengan aplikasi bank atau dompet digital.
 
-**Di Nadalaya:** QRIS disebut sebagai salah satu metode pembayaran paket berbayar di halaman Harga, Langganan, dan Syarat & Ketentuan. Metode ini belum dapat dipakai pada prototype ini.
+**Di Nadalaya:** QRIS dapat dipilih di halaman pembayaran Midtrans bila metode ini aktif di akun Midtrans. Halaman Nadalaya tidak menyebut metode tertentu. Transaksi yang dibayar dengan QRIS tercatat dengan metode "QRIS" di halaman status pembayaran dan Laporan Transaksi.
 
 ### Sesi masuk
 
@@ -518,7 +518,7 @@ Paket aktif setelah pembayaran terkonfirmasi. Karena pembayaran belum tersambung
 
 **Virtual Account** adalah nomor rekening sementara yang dibuat khusus untuk satu transaksi. Pembayarannya dilakukan dengan transfer bank, misalnya melalui ATM atau mobile banking.
 
-**Di Nadalaya:** Virtual Account disebut sebagai salah satu metode pembayaran paket berbayar di halaman Harga, Langganan, Syarat & Ketentuan, dan status pembayaran. Metode ini belum dapat dipakai pada prototype ini.
+**Di Nadalaya:** Virtual Account dapat dipilih di halaman pembayaran Midtrans bila metode ini aktif di akun Midtrans. Halaman Nadalaya tidak menyebut metode tertentu. Transaksinya tercatat dengan nama bank, misalnya "Virtual Account BCA" atau "Virtual Account Mandiri", di halaman status pembayaran dan Laporan Transaksi.
 
 ---
 
@@ -691,12 +691,12 @@ Setiap istilah di glosarium ini beserta lokasi kemunculannya di aplikasi. Nama b
 | [Pengguna Gratis](#pengguna-gratis) | Akun dan Langganan | Harga, Langganan, Dashboard, ajakan beralih ke Premium |
 | [Pengguna Premium](#pengguna-premium) | Akun dan Langganan | Harga, Langganan, materi terkunci |
 | [Pesanan](#pesanan) | Akun dan Langganan | Langganan ("Pesanan belum dapat dibuat"), status pembayaran (`pengguna/StatusPembayaran.tsx`) |
-| [QRIS](#qris) | Akun dan Langganan | Harga, Langganan, Syarat & Ketentuan |
+| [QRIS](#qris) | Akun dan Langganan | Halaman pembayaran Midtrans, status pembayaran, admin Laporan Transaksi |
 | [Sesi masuk](#sesi-masuk) | Akun dan Langganan | Pesan galat saat sesi berakhir, lalu halaman masuk |
 | [Status pembayaran](#status-pembayaran) | Akun dan Langganan | Halaman status pembayaran (`pengguna/StatusPembayaran.tsx`), admin Laporan Transaksi |
 | [Uji Coba Premium](#uji-coba-premium) | Akun dan Langganan | Langganan, Harga, materi terkunci (`akses/TombolUjiCoba.tsx`), Dashboard |
 | [Verifikasi email](#verifikasi-email) | Akun dan Langganan | Halaman verifikasi email (`auth/InfoVerifikasiEmail.tsx`), halaman masuk, email |
-| [Virtual Account](#virtual-account) | Akun dan Langganan | Harga, Langganan, Syarat & Ketentuan, status pembayaran |
+| [Virtual Account](#virtual-account) | Akun dan Langganan | Halaman pembayaran Midtrans, status pembayaran, admin Laporan Transaksi |
 | [Beranda](#beranda) | Menu, Tombol, dan Halaman | Halaman `/`, kaki halaman (`layout/Footer.tsx`) |
 | [Dashboard](#dashboard) | Menu, Tombol, dan Halaman | Menu Dashboard (`layout/HeaderAplikasi.tsx`, `dashboard/Dashboard.tsx`) |
 | [Harga](#harga) | Menu, Tombol, dan Halaman | Halaman `/harga`, kaki halaman |

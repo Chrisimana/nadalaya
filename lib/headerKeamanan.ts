@@ -7,6 +7,8 @@ const https = produksi && (process.env.NEXT_PUBLIC_SITE_URL ?? "").startsWith("h
 const supabase = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
 // Pop-up pembayaran Midtrans Snap (sandbox dan production): snap.js dan iframe-nya.
 // Berlaku di semua halaman karena navigasi sisi klien ke /langganan tidak memuat dokumen (dan CSP) baru.
+// Semua metode (kode QR, 3D Secure kartu, dompet digital) tampil di dalam iframe dan diatur CSP Midtrans,
+// jadi img-src dan connect-src tidak perlu host Midtrans.
 const midtrans = "https://app.sandbox.midtrans.com https://app.midtrans.com";
 
 const csp = [

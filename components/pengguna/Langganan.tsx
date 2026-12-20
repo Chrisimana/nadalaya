@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, CreditCard, Crown, QrCode, Sparkles } from "lucide-react";
+import { Check, CreditCard, Crown, ShieldCheck, Sparkles } from "lucide-react";
 import { useRouter } from "next/navigation";
 import Script from "next/script";
 import { useState } from "react";
@@ -209,16 +209,14 @@ export function Langganan({ snap }: { snap: KonfigurasiSnap }) {
               ))}
             </div>
             <div className="flex flex-col gap-2 rounded-xl border border-garis bg-white p-4 text-sm text-redup sm:flex-row sm:items-center sm:gap-4">
-              <span className="flex items-center gap-2 font-semibold text-tinta">
-                <CreditCard className="size-4" aria-hidden="true" />
-                Virtual Account
-                <QrCode className="ml-2 size-4" aria-hidden="true" />
-                QRIS
+              <span className="flex shrink-0 items-center gap-2 font-semibold text-tinta">
+                <ShieldCheck className="size-4" aria-hidden="true" />
+                Pembayaran aman melalui Midtrans
               </span>
               <p>
-                Pembayaran diproses melalui Midtrans. Paket aktif setelah
-                pembayaran terkonfirmasi. Jika paket masih aktif, masa aktif
-                baru ditambahkan ke sisa masa aktif.
+                Pilih metode yang tersedia di halaman pembayaran dan selesaikan
+                dalam 1 jam. Paket aktif setelah pembayaran terkonfirmasi. Jika
+                paket masih aktif, masa aktif baru ditambahkan ke sisa masa aktif.
               </p>
             </div>
           </section>

@@ -113,12 +113,14 @@ const bagian: BagianLegal[] = [
     isi: (
       <ul>
         <li>
-          Pembayaran diproses melalui Midtrans dengan metode Virtual Account dan
-          QRIS.
+          Pembayaran diproses melalui Midtrans. Pilih metode yang tersedia di
+          halaman pembayaran.
         </li>
         <li>
           Langganan aktif setelah pembayaran terkonfirmasi oleh Midtrans.
-          Pesanan yang tidak dibayar hingga batas waktu akan kedaluwarsa.
+          Pembayaran harus diselesaikan dalam 1 jam sejak pesanan dibuat.
+          Pesanan yang tidak dibayar hingga batas waktu tersebut akan
+          kedaluwarsa.
         </li>
         <li>
           Langganan tidak diperpanjang secara otomatis. Jika Anda membeli paket

@@ -79,7 +79,8 @@ grant execute on function public.proses_pembayaran(text, public.status_transaksi
   to service_role;
 
 -- Pesanan yang tidak pernah dibayar (mis. pop-up ditutup sebelum memilih metode) tidak mendapat
--- notifikasi dari Midtrans. Setelah batas bayar 24 jam ditambah 1 jam, pesanan ditandai kedaluwarsa.
+-- notifikasi dari Midtrans, jadi pesanan itu ditandai kedaluwarsa oleh jadwal di bawah.
+-- Jadwal dan batas waktunya diperbarui oleh migrasi-08-batas-bayar.sql (setiap 15 menit, lebih dari 2 jam).
 create extension if not exists pg_cron with schema pg_catalog;
 
 select cron.unschedule(jobid)

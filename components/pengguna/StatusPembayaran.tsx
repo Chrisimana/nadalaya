@@ -34,7 +34,7 @@ const TAMPILAN: Record<
   tertunda: {
     ikon: Clock4,
     judul: "Menunggu pembayaran",
-    isi: "Selesaikan pembayaran melalui Virtual Account atau QRIS sebelum batas waktu. Paket aktif otomatis setelah pembayaran terkonfirmasi.",
+    isi: "Selesaikan pembayaran dengan metode yang Anda pilih di halaman pembayaran Midtrans dalam 1 jam sejak pesanan dibuat. Paket aktif otomatis setelah pembayaran terkonfirmasi.",
     warna: "bg-kuningan-50 text-kuningan-600",
   },
   gagal: {

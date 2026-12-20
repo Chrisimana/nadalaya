@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   alamatMidtrans,
   buatOrderId,
+  BATAS_BAYAR_MENIT,
   isiPermintaanSnap,
   labelMetode,
   nominalMidtrans,
@@ -76,11 +77,38 @@ describe("pemetaan status Midtrans", () => {
     expect(petakanStatus(status, fraud)).toBe(harapan);
   });
 
-  it("label metode pembayaran", () => {
-    expect(labelMetode({ payment_type: "bank_transfer", va_numbers: [{ bank: "bca" }] })).toBe("Virtual Account BCA");
-    expect(labelMetode({ payment_type: "bank_transfer", permata_va_number: "8562" })).toBe("Virtual Account Permata");
-    expect(labelMetode({ payment_type: "echannel" })).toBe("Virtual Account Mandiri");
-    expect(labelMetode({ payment_type: "qris" })).toBe("QRIS");
+  it.each([
+    [{ payment_type: "bank_transfer", va_numbers: [{ bank: "bca" }] }, "Virtual Account BCA"],
+    [{ payment_type: "bank_transfer", va_numbers: [{ bank: "bni" }] }, "Virtual Account BNI"],
+    [{ payment_type: "bank_transfer", va_numbers: [{ bank: "bri" }] }, "Virtual Account BRI"],
+    [{ payment_type: "bank_transfer", va_numbers: [{ bank: "cimb" }] }, "Virtual Account CIMB Niaga"],
+    [{ payment_type: "bank_transfer", permata_va_number: "8562" }, "Virtual Account Permata"],
+    [{ payment_type: "bank_transfer", va_numbers: [{ bank: "seabank" }] }, "Virtual Account SEABANK"],
+    [{ payment_type: "bank_transfer" }, "Virtual Account"],
+    [{ payment_type: "echannel" }, "Virtual Account Mandiri"],
+    [{ payment_type: "qris" }, "QRIS"],
+    [{ payment_type: "other_qris" }, "QRIS"],
+    [{ payment_type: "gopay" }, "GoPay"],
+    [{ payment_type: "shopeepay" }, "ShopeePay"],
+    [{ payment_type: "dana" }, "DANA"],
+    [{ payment_type: "cstore", store: "indomaret" }, "Indomaret"],
+    [{ payment_type: "cstore", store: "alfamart" }, "Alfamart"],
+    [{ payment_type: "cstore", store: "lawson" }, "Minimarket"],
+    [{ payment_type: "cstore" }, "Minimarket"],
+    [{ payment_type: "credit_card" }, "Kartu Kredit/Debit"],
+    [{ payment_type: "akulaku" }, "Akulaku"],
+    [{ payment_type: "kredivo" }, "Kredivo"],
+    [{ payment_type: "uob_ezpay" }, "Uob Ezpay"],
+    [{ payment_type: "bank__lain_baru_" }, "Bank Lain Baru"],
+  ])("label metode %o → %s", (data, harapan) => {
+    expect(labelMetode(data)).toBe(harapan);
+  });
+
+  it("label metode: tidak dikenal dibatasi 50 karakter, tanpa payment_type null", () => {
+    expect(labelMetode({ payment_type: "a_".repeat(60) })).toHaveLength(50);
+    expect(labelMetode({})).toBeNull();
+    expect(labelMetode({ payment_type: "  " })).toBeNull();
+    expect(labelMetode({ payment_type: 7 })).toBeNull();
   });
 
   it("nominal dan waktu dari Midtrans", () => {
@@ -102,12 +130,13 @@ describe("permintaan Snap", () => {
     expect(PAKET_BERBAYAR.persiapan_tes.durasiHari).toBe(90);
   });
 
-  it("hanya Virtual Account dan QRIS, dengan batas waktu 24 jam", () => {
+  it("semua metode aktif di dashboard (tanpa enabled_payments), dengan batas waktu 60 menit", () => {
     const isi = isiPermintaanSnap({ orderId: "NDL-1", paket: "persiapan_tes", nama: "N".repeat(40), email: "a@contoh.com" });
     expect(isi.transaction_details).toEqual({ order_id: "NDL-1", gross_amount: 99_000 });
     expect(isi.item_details).toEqual([{ id: "persiapan_tes", price: 99_000, quantity: 1, name: "Paket Persiapan Tes" }]);
-    expect(isi.enabled_payments).toEqual(["bca_va", "bni_va", "bri_va", "permata_va", "cimb_va", "echannel", "other_qris"]);
-    expect(isi.expiry).toEqual({ unit: "hours", duration: 24 });
+    expect(isi).not.toHaveProperty("enabled_payments");
+    expect(isi.expiry).toEqual({ unit: "minutes", duration: 60 });
+    expect(BATAS_BAYAR_MENIT).toBe(60);
     expect(isi.customer_details.first_name).toHaveLength(30);
   });
 

@@ -31,7 +31,7 @@ const faq: ItemFaq[] = [
   {
     tanya: "Metode pembayaran apa saja yang tersedia?",
     jawab:
-      "Pembayaran diproses melalui Midtrans dengan metode Virtual Account dan QRIS. Paket langsung aktif setelah pembayaran terkonfirmasi.",
+      "Pembayaran diproses melalui Midtrans. Pilih metode yang tersedia di halaman pembayaran, lalu selesaikan dalam 1 jam. Paket langsung aktif setelah pembayaran terkonfirmasi.",
   },
   {
     tanya: "Apakah langganan diperpanjang otomatis?",
@@ -64,7 +64,8 @@ export default function HalamanHarga() {
             ))}
           </div>
           <p className="mt-6 text-center text-sm text-redup">
-            Pembayaran paket berbayar melalui Virtual Account atau QRIS.
+            Pembayaran paket berbayar diproses melalui Midtrans. Pilih metode
+            yang tersedia di halaman pembayaran.
           </p>
         </div>
       </section>

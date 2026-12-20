@@ -125,6 +125,8 @@ Dijalankan dalam mode sandbox (`MIDTRANS_IS_PRODUCTION=false`). Status di halama
 
 **Uji 16 November 2026** dijalankan pada build produksi lokal (`next start`) yang tersambung ke Midtrans sandbox dan Supabase, karena kode pembayaran belum di-deploy ke Netlify. Pembayaran diselesaikan di Payment Simulator Midtrans, lalu notifikasinya diteruskan ke webhook lokal dengan tanda tangan Signature Secret Key, karena Midtrans hanya mengirim notifikasi ke URL publik. Akun dan transaksi uji dihapus setelah uji.
 
+**Perubahan setelah uji (20 Desember 2026):** permintaan Snap tidak lagi membatasi metode (`enabled_payments` dihapus), sehingga semua metode yang aktif di dashboard Midtrans tampil. Batas bayar diubah dari 24 jam menjadi 60 menit, dan jadwal `kedaluwarsakan-pesanan` diubah oleh `supabase/migrasi-08-batas-bayar.sql` menjadi `*/15 * * * *` untuk pesanan `tertunda` lebih dari 2 jam. Hasil MT-02, MT-06, MT-11, dan MT-22 di atas dicatat dengan pengaturan lama dan perlu diuji ulang: pop-up menampilkan semua metode yang aktif di dashboard, batas di pop-up sekitar 60 menit, dan pesanan yang tidak dibayar menjadi `kedaluwarsa` setelah lebih dari 2 jam.
+
 Uji otomatis tanpa memanggil Midtrans ada di `tests/midtrans.test.ts` (signature, pemetaan status, isi permintaan Snap, dan alur notifikasi) dan `tests/pembayaran-sql.test.ts` (fungsi `proses_pembayaran` asli di PGlite: perpanjangan, Uji Coba, idempotensi, dan hak eksekusi).
 
 ## 5. Uji Otomatis terhadap Produksi
