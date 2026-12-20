@@ -13,12 +13,14 @@ import type { Metadata } from "next";
 import { AjakanDaftar } from "@/components/publik/AjakanDaftar";
 import { KepalaHalaman } from "@/components/publik/KepalaHalaman";
 import { Card } from "@/components/ui/Card";
+import { metadataPublik } from "@/lib/metadata";
 
-export const metadata: Metadata = {
-  title: "Tentang",
-  description:
+export const metadata: Metadata = metadataPublik({
+  judul: "Tentang",
+  deskripsi:
     "Nadalaya adalah website latihan solfeggio yang menilai akurasi nada nyanyian dengan CREPE dan Dynamic Time Warping langsung di browser.",
-};
+  jalur: "/tentang",
+});
 
 const tahapAnalisis: { ikon: LucideIcon; judul: string; isi: string }[] = [
   {

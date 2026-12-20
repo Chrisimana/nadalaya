@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Fraunces, Plus_Jakarta_Sans } from "next/font/google";
+import { alamatSitusPublik } from "@/lib/keamanan";
+import { METADATA_SITUS } from "@/lib/metadata";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -13,12 +15,8 @@ const fraunces = Fraunces({
 });
 
 export const metadata: Metadata = {
-  title: {
-    default: "Nadalaya – Latihan Solfeggio dengan Penilaian Nada Otomatis",
-    template: "%s · Nadalaya",
-  },
-  description:
-    "Website latihan vokal solfeggio untuk persiapan tes keterampilan musik. Dengarkan acuan, rekam nyanyian, dan dapatkan skor akurasi nada.",
+  ...METADATA_SITUS,
+  metadataBase: new URL(alamatSitusPublik()),
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

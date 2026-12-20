@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { BannerMasaAktif } from "@/components/pengguna/BannerMasaAktif";
 import { Alert } from "@/components/ui/Alert";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -322,6 +323,9 @@ export function Dashboard() {
           Akun Anda kembali ke paket Gratis. Berlangganan Premium untuk membuka
           lagi seluruh materi, riwayat, dan grafik progres.
         </Alert>
+      )}
+      {keadaan.status === "siap" && keadaan.data.pengguna && (
+        <BannerMasaAktif info={keadaan.data.pengguna} />
       )}
       {keadaan.status === "siap" && <IsiRingkasan data={keadaan.data} paket={keadaan.paket} />}
 

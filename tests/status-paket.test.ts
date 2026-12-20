@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bolehUjiCoba, labelSisa, ringkasPaket, sisaHari } from "@/lib/statusPaket";
+import { bolehUjiCoba, labelSisa, pengingatMasaAktif, ringkasPaket, sisaHari } from "@/lib/statusPaket";
 
 const SEKARANG = new Date("2026-10-23T10:00:00Z");
 const JAM = 60 * 60 * 1000;
@@ -77,5 +77,44 @@ describe("hak uji coba", () => {
     expect(bolehUjiCoba({ statusPaket: "gratis", ujiCobaDigunakan: true })).toBe(false);
     expect(bolehUjiCoba({ statusPaket: "uji_coba", ujiCobaDigunakan: true })).toBe(false);
     expect(bolehUjiCoba({ statusPaket: "premium", ujiCobaDigunakan: false })).toBe(false);
+  });
+});
+
+describe("pengingat masa aktif", () => {
+  const premium = (ms: number) => ({ statusPaket: "premium" as const, tanggalBerakhir: tambah(ms) });
+
+  it("tepat 7 hari → tampil, angka sama dengan Sisa N hari", () => {
+    const hasil = pengingatMasaAktif(premium(7 * 24 * JAM), SEKARANG);
+    expect(hasil?.pesan).toBe(
+      "Paket Premium Anda berakhir dalam 7 hari (30 Oktober 2026, 17.00 WIB).",
+    );
+    expect(labelSisa(tambah(7 * 24 * JAM), SEKARANG)).toBe("Sisa 7 hari");
+  });
+
+  it("jam perangkat tertinggal 30 detik dari 7 hari tetap tampil", () => {
+    expect(pengingatMasaAktif(premium(7 * 24 * JAM + 30_000), SEKARANG)).not.toBeNull();
+  });
+
+  it("7 hari 1 jam (Sisa 8 hari) → tidak tampil", () => {
+    expect(sisaHari(tambah(7 * 24 * JAM + JAM), SEKARANG)).toBe(8);
+    expect(pengingatMasaAktif(premium(7 * 24 * JAM + JAM), SEKARANG)).toBeNull();
+  });
+
+  it("Premium → Perpanjang Paket, Uji Coba Premium → Beli Premium", () => {
+    expect(pengingatMasaAktif(premium(3 * 24 * JAM), SEKARANG)?.tombol).toBe("Perpanjang Paket");
+    const ujiCoba = pengingatMasaAktif({ statusPaket: "uji_coba", tanggalBerakhir: tambah(3 * 24 * JAM) }, SEKARANG);
+    expect(ujiCoba?.tombol).toBe("Beli Premium");
+    expect(ujiCoba?.pesan).toMatch(/^Paket Uji Coba Premium Anda berakhir dalam 3 hari \(/);
+  });
+
+  it("kurang dari sehari memakai jam, kurang dari sejam \"hari ini\"", () => {
+    expect(pengingatMasaAktif(premium(12 * JAM), SEKARANG)?.pesan).toMatch(/berakhir dalam 12 jam \(/);
+    expect(pengingatMasaAktif(premium(40 * 60 * 1000), SEKARANG)?.pesan).toMatch(/berakhir hari ini \(/);
+  });
+
+  it("Gratis, tanpa tanggal, atau sudah berakhir → tidak tampil", () => {
+    expect(pengingatMasaAktif({ statusPaket: "gratis", tanggalBerakhir: null }, SEKARANG)).toBeNull();
+    expect(pengingatMasaAktif({ statusPaket: "premium", tanggalBerakhir: null }, SEKARANG)).toBeNull();
+    expect(pengingatMasaAktif(premium(-JAM), SEKARANG)).toBeNull();
   });
 });

@@ -1,10 +1,26 @@
 import { buatOrderId, isiPermintaanSnap, kodePaketSah, PAKET_BERBAYAR } from "@/lib/midtrans";
 import { PEMBATAS } from "@/lib/pembatas";
-import { mintaTokenSnap } from "@/lib/server/pembayaran";
+import { KOLOM_TRANSAKSI, keTransaksi, mintaTokenSnap, type BarisTransaksi } from "@/lib/server/pembayaran";
 import { batasi } from "@/lib/server/pembatas";
 import { wajibLogin } from "@/lib/server/pengguna";
 import { bacaJson, GalatRute, rute } from "@/lib/server/respons";
 import { klienAdmin } from "@/lib/supabase/admin";
+
+const BATAS_RIWAYAT = 20;
+
+/** Riwayat pembayaran pengguna sendiri, terbaru di atas. */
+export const GET = rute(async () => {
+  const { uid, supabase } = await wajibLogin();
+  // Klien sesi pengguna: RLS hanya mengizinkan transaksi milik sendiri; filter user_id memperjelas maksudnya.
+  const { data, error } = await supabase
+    .from("transaksi")
+    .select(KOLOM_TRANSAKSI)
+    .eq("user_id", uid)
+    .order("created_at", { ascending: false })
+    .limit(BATAS_RIWAYAT);
+  if (error) throw error;
+  return Response.json({ transaksi: ((data ?? []) as BarisTransaksi[]).map(keTransaksi) });
+});
 
 export const POST = rute(async (req: Request) => {
   const { uid, profil } = await wajibLogin();

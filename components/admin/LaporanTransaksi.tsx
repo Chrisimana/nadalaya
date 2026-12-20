@@ -1,15 +1,17 @@
 "use client";
 
-import { ReceiptText } from "lucide-react";
-import { useCallback, useState } from "react";
+import { Download, ReceiptText } from "lucide-react";
+import { useCallback, useMemo, useState } from "react";
 import { KepalaAplikasi } from "@/components/pengguna/KepalaAplikasi";
-import { Badge } from "@/components/ui/Badge";
+import { Alert } from "@/components/ui/Alert";
+import { BadgeStatusTransaksi } from "@/components/ui/BadgeStatusTransaksi";
+import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { GagalMuat, Kerangka } from "@/components/ui/Memuat";
 import { Pilihan } from "@/components/ui/Pilihan";
-import { getTransaksiAdminList, type RentangTanggal } from "@/lib/api";
-import { DAFTAR_PAKET, formatRupiah } from "@/lib/paket";
+import { getTransaksiAdminList, pesanGalat, unduhCsvTransaksi, type RentangTanggal } from "@/lib/api";
+import { formatRupiah, namaPaket } from "@/lib/paket";
 import { LABEL_STATUS_TRANSAKSI, type StatusTransaksi } from "@/lib/types";
 import { useMuat } from "@/lib/useMuat";
 import { formatTanggal } from "@/lib/waktu";
@@ -23,30 +25,33 @@ const OPSI_STATUS = [
   })),
 ];
 
-const VARIAN_STATUS = {
-  berhasil: "sukses",
-  tertunda: "kuningan",
-  gagal: "galat",
-  kedaluwarsa: "netral",
-} as const;
-
-function namaPaket(kode: string) {
-  return DAFTAR_PAKET.find((p) => p.kode === kode)?.nama ?? kode;
-}
-
 export function LaporanTransaksi() {
   const [rentang, setRentang] = useState<RentangTanggal>({});
   const [status, setStatus] = useState("semua");
+  const [mengekspor, setMengekspor] = useState(false);
+  const [galatEkspor, setGalatEkspor] = useState<string | null>(null);
   const sah = rentangSah(rentang);
-  const ambil = useCallback(
-    () =>
-      getTransaksiAdminList({
-        ...(sah ? rentang : {}),
-        status: status === "semua" ? undefined : (status as StatusTransaksi),
-      }),
+  const filter = useMemo(
+    () => ({
+      ...(sah ? rentang : {}),
+      status: status === "semua" ? undefined : (status as StatusTransaksi),
+    }),
     [rentang, sah, status],
   );
+  const ambil = useCallback(() => getTransaksiAdminList(filter), [filter]);
   const { keadaan, muatUlang } = useMuat(ambil);
+
+  async function ekspor() {
+    setGalatEkspor(null);
+    setMengekspor(true);
+    try {
+      await unduhCsvTransaksi(filter);
+    } catch (err) {
+      setGalatEkspor(pesanGalat(err));
+    } finally {
+      setMengekspor(false);
+    }
+  }
 
   const pendapatan =
     keadaan.status === "siap"
@@ -60,10 +65,27 @@ export function LaporanTransaksi() {
         deskripsi="Daftar pembayaran paket beserta nominal, metode, dan statusnya."
       />
 
-      <div className="grid gap-3 sm:grid-cols-3 lg:max-w-3xl">
-        <FilterRentang nilai={rentang} onUbah={setRentang} />
-        <Pilihan label="Status" opsi={OPSI_STATUS} value={status} onChange={(e) => setStatus(e.target.value)} />
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+        <div className="grid flex-1 gap-3 sm:grid-cols-3 lg:max-w-3xl">
+          <FilterRentang nilai={rentang} onUbah={setRentang} />
+          <Pilihan label="Status" opsi={OPSI_STATUS} value={status} onChange={(e) => setStatus(e.target.value)} />
+        </div>
+        <Button
+          varian="garis"
+          className="self-start lg:self-auto"
+          onClick={ekspor}
+          memuat={mengekspor}
+          disabled={keadaan.status !== "siap" || keadaan.data.length === 0}
+          ikon={<Download className="size-4" aria-hidden="true" />}
+        >
+          Ekspor CSV
+        </Button>
       </div>
+      {galatEkspor && (
+        <Alert varian="galat" judul="Berkas CSV gagal dibuat">
+          {galatEkspor}
+        </Alert>
+      )}
 
       {keadaan.status === "memuat" && <Kerangka jumlah={5} tinggi="h-14" />}
       {keadaan.status === "galat" && (
@@ -110,7 +132,7 @@ export function LaporanTransaksi() {
                     <td className="px-4 py-3 text-right tabular-nums">{formatRupiah(t.nominal)}</td>
                     <td className="px-4 py-3">{t.metode ?? "—"}</td>
                     <td className="px-4 py-3">
-                      <Badge varian={VARIAN_STATUS[t.status]}>{LABEL_STATUS_TRANSAKSI[t.status]}</Badge>
+                      <BadgeStatusTransaksi status={t.status} />
                     </td>
                     <td className="px-5 py-3 text-redup">
                       {formatTanggal(t.dibuat, { denganJam: true, ringkas: true })}

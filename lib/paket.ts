@@ -95,3 +95,7 @@ export const PERBANDINGAN_HAK_AKSES: {
     nilai: ["Tanpa batas", "7 hari, sekali per akun", "30 hari", "90 hari"],
   },
 ];
+
+export function namaPaket(kode: string) {
+  return DAFTAR_PAKET.find((p) => p.kode === kode)?.nama ?? kode;
+}

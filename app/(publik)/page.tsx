@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import {
   ArrowRight,
   AudioWaveform,
@@ -14,7 +15,10 @@ import {
 import { IlustrasiHero } from "@/components/beranda/IlustrasiHero";
 import { AjakanDaftar } from "@/components/publik/AjakanDaftar";
 import { Button } from "@/components/ui/Button";
+import { DESKRIPSI_SITUS, metadataPublik } from "@/lib/metadata";
 import { DAFTAR_PAKET, formatRupiah } from "@/lib/paket";
+
+export const metadata: Metadata = metadataPublik({ deskripsi: DESKRIPSI_SITUS, jalur: "/" });
 
 const langkah: { ikon: LucideIcon; judul: string; isi: string }[] = [
   {

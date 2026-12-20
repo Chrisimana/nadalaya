@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import { DokumenLegal, type BagianLegal } from "@/components/publik/DokumenLegal";
 import { EMAIL_KONTAK } from "@/lib/kontak";
+import { metadataPublik } from "@/lib/metadata";
 
-export const metadata: Metadata = {
-  title: "Kebijakan Privasi",
-  description:
+export const metadata: Metadata = metadataPublik({
+  judul: "Kebijakan Privasi",
+  deskripsi:
     "Cara Nadalaya mengumpulkan, menggunakan, dan melindungi data Anda. Rekaman suara diproses di perangkat dan tidak diunggah ke server.",
-};
+  jalur: "/kebijakan-privasi",
+});
 
 const TautanEmail = () => (
   <a

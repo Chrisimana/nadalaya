@@ -4,7 +4,9 @@ import { Check, CreditCard, Crown, ShieldCheck, Sparkles } from "lucide-react";
 import { useRouter } from "next/navigation";
 import Script from "next/script";
 import { useState } from "react";
+import { BannerMasaAktif, JANGKAR_PILIH_PAKET } from "@/components/pengguna/BannerMasaAktif";
 import { KepalaAplikasi } from "@/components/pengguna/KepalaAplikasi";
+import { RiwayatPembayaran } from "@/components/pengguna/RiwayatPembayaran";
 import { Alert } from "@/components/ui/Alert";
 import { AlertServer, keGalatServer, type GalatServer } from "@/components/ui/AlertServer";
 import { Badge } from "@/components/ui/Badge";
@@ -147,6 +149,7 @@ export function Langganan({ snap }: { snap: KonfigurasiSnap }) {
               Selamat berlatih! Semua materi dan fitur Premium kini terbuka selama 7 hari.
             </Alert>
           )}
+          <BannerMasaAktif info={keadaan.data} />
           <Card className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-3">
               <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-nada-700 text-white">
@@ -190,7 +193,7 @@ export function Langganan({ snap }: { snap: KonfigurasiSnap }) {
             </section>
           )}
 
-          <section aria-labelledby="judul-beli" className="flex flex-col gap-5">
+          <section id={JANGKAR_PILIH_PAKET} aria-labelledby="judul-beli" className="flex scroll-mt-24 flex-col gap-5">
             <h2 id="judul-beli" className="font-serif text-2xl font-semibold text-nada-900">
               {keadaan.data.statusPaket === "gratis" ? "Pilih paket" : "Perpanjang paket"}
             </h2>
@@ -220,6 +223,8 @@ export function Langganan({ snap }: { snap: KonfigurasiSnap }) {
               </p>
             </div>
           </section>
+
+          <RiwayatPembayaran />
         </>
       )}
     </div>

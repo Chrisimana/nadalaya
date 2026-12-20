@@ -2,6 +2,8 @@
 
 Daftar istilah yang muncul di Nadalaya, dijelaskan untuk pembaca yang belum pernah belajar musik. Setiap istilah memuat pengertian singkat, lalu penjelasan **Di Nadalaya** tentang di mana dan bagaimana istilah itu muncul di aplikasi.
 
+Versi ringkas glosarium (definisi singkat, dapat dicari, dan setiap istilah dapat ditautkan langsung, mis. `/glosarium#midi`) tersedia di halaman publik `/glosarium`. Datanya ada di `lib/glosarium.ts`.
+
 ## Daftar Isi
 
 1. [Musik dan Vokal](#1-musik-dan-vokal) ·

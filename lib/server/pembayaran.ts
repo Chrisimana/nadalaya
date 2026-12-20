@@ -2,6 +2,7 @@ import "server-only";
 
 import { alamatMidtrans, authBasic, modeProduksiMidtrans } from "@/lib/midtrans";
 import { ringkasGalat } from "@/lib/permintaan";
+import type { KodePaketBerbayar, StatusTransaksi, Transaksi } from "@/lib/types";
 
 const BATAS_WAKTU_MS = 10_000;
 
@@ -48,4 +49,28 @@ export async function ambilStatusMidtrans(orderId: string): Promise<Record<strin
     console.error("[pembayaran] Get Status tidak dapat dihubungi", ringkasGalat(err));
   }
   return null;
+}
+
+export const KOLOM_TRANSAKSI = "order_id, paket, nominal, metode, status, created_at, paid_at";
+
+export type BarisTransaksi = {
+  order_id: string;
+  paket: KodePaketBerbayar;
+  nominal: number;
+  metode: string | null;
+  status: StatusTransaksi;
+  created_at: string;
+  paid_at: string | null;
+};
+
+export function keTransaksi(t: BarisTransaksi): Transaksi {
+  return {
+    orderId: t.order_id,
+    paket: t.paket,
+    nominal: t.nominal,
+    metode: t.metode,
+    status: t.status,
+    dibuat: t.created_at,
+    dibayar: t.paid_at,
+  };
 }

@@ -114,3 +114,26 @@ export async function getTransaksiAdminList(
   const hasil = await minta<{ transaksi: TransaksiAdmin[] }>(`/api/admin/transaksi${parameter(filter)}`);
   return hasil.transaksi;
 }
+
+/** Mengunduh CSV transaksi dengan filter yang sama seperti daftar. */
+export async function unduhCsvTransaksi(filter: RentangTanggal & { status?: StatusTransaksi }): Promise<void> {
+  const respons = await fetch(`/api/admin/transaksi/ekspor${parameter(filter)}`, { cache: "no-store" });
+  if (!respons.ok) {
+    const isi = await respons.json().catch(() => null);
+    throw new GalatApi(
+      typeof isi?.pesan === "string" ? isi.pesan : "Berkas CSV gagal dibuat. Silakan coba lagi.",
+      respons.status,
+      typeof isi?.kode === "string" ? isi.kode : undefined,
+    );
+  }
+  const nama =
+    /filename="([^"]+)"/.exec(respons.headers.get("Content-Disposition") ?? "")?.[1] ?? "transaksi-nadalaya.csv";
+  const url = URL.createObjectURL(await respons.blob());
+  const tautan = document.createElement("a");
+  tautan.href = url;
+  tautan.download = nama;
+  document.body.append(tautan);
+  tautan.click();
+  tautan.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}

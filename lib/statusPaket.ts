@@ -55,3 +55,26 @@ export function ringkasPaket(info: InfoPaket, sekarang: Date = new Date()): Ring
 export function bolehUjiCoba(info: { statusPaket: StatusPaket; ujiCobaDigunakan: boolean }) {
   return info.statusPaket === "gratis" && !info.ujiCobaDigunakan;
 }
+
+/** Pengingat tampil bila sisa masa aktif (dihitung seperti "Sisa N hari") paling lama 7 hari. */
+export const BATAS_PENGINGAT_HARI = 7;
+
+export type PengingatMasaAktif = {
+  pesan: string;
+  tombol: "Perpanjang Paket" | "Beli Premium";
+};
+
+export function pengingatMasaAktif(info: InfoPaket, sekarang: Date = new Date()): PengingatMasaAktif | null {
+  if (info.statusPaket === "gratis" || !info.tanggalBerakhir) return null;
+  const hari = sisaHari(info.tanggalBerakhir, sekarang);
+  if (!hari || hari > BATAS_PENGINGAT_HARI) return null;
+
+  const sisa = sisaMs(info.tanggalBerakhir, sekarang);
+  const kapan =
+    sisa < SATU_JAM ? "hari ini" : sisa < SATU_HARI ? `dalam ${Math.ceil(sisa / SATU_JAM)} jam` : `dalam ${hari} hari`;
+  const tanggal = formatTanggal(info.tanggalBerakhir, { denganJam: true });
+  return {
+    pesan: `Paket ${LABEL_PAKET[info.statusPaket]} Anda berakhir ${kapan} (${tanggal}).`,
+    tombol: info.statusPaket === "premium" ? "Perpanjang Paket" : "Beli Premium",
+  };
+}

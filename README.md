@@ -36,8 +36,11 @@
 - **Hasil latihan:** skor 0–100, grafik nada nyanyian dibandingkan acuan, dan daftar nada yang meleset.
 - **Paket Gratis:** kuota 3 analisis per hari.
 - **Paket Premium:** membuka seluruh materi, riwayat latihan, dan grafik progres.
+- **Langganan:** riwayat pembayaran (20 transaksi terbaru) dan pengingat di Dashboard serta Langganan bila masa aktif Premium atau Uji Coba Premium tinggal 7 hari atau kurang.
+- **Admin:** laporan transaksi dapat diekspor ke CSV (UTF-8 dengan BOM, pemisah titik koma) sesuai filter aktif.
+- **Halaman publik:** Beranda, Harga, Tentang, Glosarium (`/glosarium`, dengan pencarian dan navigasi A–Z), Kebijakan Privasi, serta Syarat & Ketentuan. Tersedia `sitemap.xml`, `robots.txt`, dan gambar pratinjau tautan (Open Graph) yang memakai `NEXT_PUBLIC_SITE_URL`.
 
-Belum familier dengan istilah musik seperti tangga nada, interval, oktaf, atau cent? Lihat [docs/GLOSARIUM.md](docs/GLOSARIUM.md).
+Belum familier dengan istilah musik seperti tangga nada, interval, oktaf, atau cent? Buka halaman `/glosarium` di situs, atau lihat [docs/GLOSARIUM.md](docs/GLOSARIUM.md) untuk penjelasan yang lebih panjang.
 
 ## Fitur AI
 

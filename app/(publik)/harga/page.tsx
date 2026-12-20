@@ -5,12 +5,14 @@ import { DaftarFaq, type ItemFaq } from "@/components/publik/DaftarFaq";
 import { KepalaHalaman } from "@/components/publik/KepalaHalaman";
 import { TabelPerbandingan } from "@/components/publik/TabelPerbandingan";
 import { DAFTAR_PAKET } from "@/lib/paket";
+import { metadataPublik } from "@/lib/metadata";
 
-export const metadata: Metadata = {
-  title: "Harga Paket",
-  description:
+export const metadata: Metadata = metadataPublik({
+  judul: "Harga Paket",
+  deskripsi:
     "Paket Gratis, Uji Coba Premium 7 hari, Premium Rp39.000/bulan, dan Paket Persiapan Tes Rp99.000/3 bulan.",
-};
+  jalur: "/harga",
+});
 
 const faq: ItemFaq[] = [
   {

@@ -60,3 +60,12 @@ export function tentukanAlamatSitus(nilai: string | undefined, produksi: boolean
 export function alamatSitus(): string {
   return tentukanAlamatSitus(process.env.NEXT_PUBLIC_SITE_URL, process.env.NODE_ENV === "production");
 }
+
+/** Untuk metadata, sitemap, dan robots: tidak menggagalkan build; produksi tetap diperiksa oleh instrumentation.ts. */
+export function alamatSitusPublik(): string {
+  try {
+    return tentukanAlamatSitus(process.env.NEXT_PUBLIC_SITE_URL, false);
+  } catch {
+    return SITUS_PENGEMBANGAN;
+  }
+}

@@ -44,3 +44,8 @@ export async function getTransaksi(orderId: string): Promise<Transaksi | null> {
     throw err;
   }
 }
+
+/** Maksimal 20 transaksi terbaru milik pengguna sendiri. */
+export async function getRiwayatPembayaran(): Promise<Transaksi[]> {
+  return (await minta<{ transaksi: Transaksi[] }>("/api/pembayaran")).transaksi;
+}

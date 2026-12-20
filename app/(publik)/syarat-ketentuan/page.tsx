@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { DokumenLegal, type BagianLegal } from "@/components/publik/DokumenLegal";
 import { EMAIL_KONTAK } from "@/lib/kontak";
+import { metadataPublik } from "@/lib/metadata";
 
-export const metadata: Metadata = {
-  title: "Syarat & Ketentuan",
-  description:
+export const metadata: Metadata = metadataPublik({
+  judul: "Syarat & Ketentuan",
+  deskripsi:
     "Ketentuan penggunaan Nadalaya: akun, paket dan kuota, pembayaran, pengembalian dana, dan batasan layanan.",
-};
+  jalur: "/syarat-ketentuan",
+});
 
 const TautanEmail = () => (
   <a
