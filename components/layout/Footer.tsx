@@ -11,6 +11,7 @@ const kolom = [
       { href: "/harga", label: "Harga" },
       { href: "/tentang", label: "Tentang" },
       { href: "/glosarium", label: "Glosarium" },
+      { href: "/panduan", label: "Panduan Pengguna" },
     ],
   },
   {

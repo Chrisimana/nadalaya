@@ -33,7 +33,7 @@ function DaftarTautan({
     (pathname === href || pathname.startsWith(`${href}/`));
 
   return (
-    <ul className={ponsel ? "flex flex-col" : "hidden items-center gap-1 md:flex"}>
+    <ul className={ponsel ? "flex flex-col" : "hidden items-center gap-1 lg:flex"}>
       {tautan.map((t) => (
         <li key={t.href}>
           <Link
@@ -83,7 +83,7 @@ export function Navbar({ tautan, aksi, aksiPonsel }: Props) {
 
         <Tautan tautan={tautan} />
 
-        <div className="hidden items-center gap-2 md:flex">{aksi}</div>
+        <div className="hidden items-center gap-2 lg:flex">{aksi}</div>
 
         <button
           type="button"
@@ -91,7 +91,7 @@ export function Navbar({ tautan, aksi, aksiPonsel }: Props) {
           aria-expanded={terbuka}
           aria-controls="menu-ponsel"
           aria-label={terbuka ? "Tutup menu" : "Buka menu"}
-          className="flex size-10 items-center justify-center rounded-lg text-nada-800 hover:bg-nada-50 md:hidden"
+          className="flex size-10 items-center justify-center rounded-lg text-nada-800 hover:bg-nada-50 lg:hidden"
         >
           {terbuka ? <X className="size-6" /> : <Menu className="size-6" />}
         </button>
@@ -100,7 +100,7 @@ export function Navbar({ tautan, aksi, aksiPonsel }: Props) {
       {terbuka && (
         <div
           id="menu-ponsel"
-          className="border-t border-garis bg-krem px-4 pt-2 pb-4 md:hidden"
+          className="border-t border-garis bg-krem px-4 pt-2 pb-4 lg:hidden"
         >
           <Tautan tautan={tautan} ponsel onPilih={() => setTerbuka(false)} />
           <div

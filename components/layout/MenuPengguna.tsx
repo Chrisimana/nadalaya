@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, LogOut, UserRound } from "lucide-react";
+import { BookOpen, ChevronDown, LogOut, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Badge } from "@/components/ui/Badge";
@@ -120,6 +120,15 @@ export function MenuPengguna() {
           >
             <UserRound className="size-4 text-redup" aria-hidden="true" />
             Profil
+          </Link>
+          <Link
+            role="menuitem"
+            href="/panduan"
+            onClick={() => setTerbuka(false)}
+            className="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium text-tinta hover:bg-nada-50"
+          >
+            <BookOpen className="size-4 text-redup" aria-hidden="true" />
+            Panduan
           </Link>
           <button
             role="menuitem"
