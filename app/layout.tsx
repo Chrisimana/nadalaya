@@ -17,6 +17,7 @@ const fraunces = Fraunces({
 export const metadata: Metadata = {
   ...METADATA_SITUS,
   metadataBase: new URL(alamatSitusPublik()),
+  verification: { google: "i66cWJuGtLxtkvWc6CBsCkxrEpRLkXTBhqEwuVEmVMg" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
